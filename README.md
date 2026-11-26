@@ -39,7 +39,7 @@ For 2025, what is the annual value of:
 ```bash
 pip install -r requirements.txt
 python src/run.py --synthetic        # fake prices, checks the code runs
-export ENTSOE_API_KEY=...            # free token from transparency.entsoe.eu
+cp .env.example .env                # then paste your free token from transparency.entsoe.eu
 python src/run.py                    # real 2025 day-ahead prices
 ```
 

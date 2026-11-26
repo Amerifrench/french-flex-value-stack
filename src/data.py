@@ -4,8 +4,11 @@ import os
 
 import numpy as np
 import pandas as pd
+from dotenv import load_dotenv
 
-DATA_DIR = os.path.join(os.path.dirname(__file__), "..", "data")
+ROOT = os.path.join(os.path.dirname(__file__), "..")
+DATA_DIR = os.path.join(ROOT, "data")
+load_dotenv(os.path.join(ROOT, ".env"))  # API keys live in .env (git-ignored), never in code
 
 
 def load_day_ahead(year: int) -> pd.Series:
@@ -15,6 +18,7 @@ def load_day_ahead(year: int) -> pd.Series:
         fetch_day_ahead_entsoe(year, path)
     s = pd.read_csv(path, index_col=0, parse_dates=True).iloc[:, 0]
     s.index = pd.to_datetime(s.index, utc=True).tz_convert("Europe/Paris")
+    s = s[s.index.year == year]  # ENTSO-E also returns the first interval of next year
     return s.resample("1h").mean().rename("da_eur_mwh")
 
 

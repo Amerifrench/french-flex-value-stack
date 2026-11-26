@@ -3,5 +3,6 @@ highspy
 numpy
 pandas
 entsoe-py
+python-dotenv
 plotly
 streamlit
