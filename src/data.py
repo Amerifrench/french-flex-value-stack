@@ -11,25 +11,25 @@ DATA_DIR = os.path.join(ROOT, "data")
 load_dotenv(os.path.join(ROOT, ".env"))  # API keys live in .env (git-ignored), never in code
 
 
-def load_day_ahead(year: int) -> pd.Series:
-    """Prix day-ahead France. Lit data/da_FR_<year>.csv s'il existe, sinon le télécharge via ENTSO-E."""
-    path = os.path.join(DATA_DIR, f"da_FR_{year}.csv")
+def load_day_ahead(year: int, zone: str = "FR") -> pd.Series:
+    """Day-ahead prices for one bidding zone. Reads data/da_<zone>_<year>.csv, downloads it from ENTSO-E if missing."""
+    path = os.path.join(DATA_DIR, f"da_{zone}_{year}.csv")
     if not os.path.exists(path):
-        fetch_day_ahead_entsoe(year, path)
+        fetch_day_ahead_entsoe(year, path, zone)
     s = pd.read_csv(path, index_col=0, parse_dates=True).iloc[:, 0]
     s.index = pd.to_datetime(s.index, utc=True).tz_convert("Europe/Paris")
     s = s[s.index.year == year]  # ENTSO-E also returns the first interval of next year
     return s.resample("1h").mean().rename("da_eur_mwh")
 
 
-def fetch_day_ahead_entsoe(year: int, path: str) -> None:
-    """Télécharge les prix day-ahead France via entsoe-py. Nécessite la variable d'environnement ENTSOE_API_KEY."""
+def fetch_day_ahead_entsoe(year: int, path: str, zone: str = "FR") -> None:
+    """Downloads day-ahead prices for one zone via entsoe-py. Needs ENTSOE_API_KEY in .env."""
     from entsoe import EntsoePandasClient
 
     client = EntsoePandasClient(api_key=os.environ["ENTSOE_API_KEY"])
     start = pd.Timestamp(f"{year}-01-01", tz="Europe/Paris")
     end = pd.Timestamp(f"{year + 1}-01-01", tz="Europe/Paris")
-    prices = client.query_day_ahead_prices("FR", start=start, end=end)
+    prices = client.query_day_ahead_prices(zone, start=start, end=end)
     os.makedirs(DATA_DIR, exist_ok=True)
     prices.to_csv(path)
 

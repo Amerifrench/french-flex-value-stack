@@ -43,6 +43,16 @@ cp .env.example .env                # then paste your free token from transparen
 python src/run.py                    # real 2025 day-ahead prices
 ```
 
+### European dashboard
+
+```bash
+streamlit run src/app.py
+```
+
+Compares bidding zones (list in `src/config.py`): mean price, volatility, average daily spread, negative-price hours,
+daily profile, month x hour heatmap, and the day-ahead arbitrage value of the battery in each zone.
+Prices are cached in `data/da_<zone>_<year>.csv` after the first download.
+
 aFRR capacity prices go in `data/afrr_capacity_FR_2025.csv` (columns: datetime, eur_mw_h).
 All assumptions live in `src/config.py`.
 

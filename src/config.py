@@ -2,6 +2,18 @@
 
 YEAR = 2025
 
+# Bidding zones shown in the dashboard (entsoe-py codes -> display name)
+ZONES = {
+    "FR": "France",
+    "DE_LU": "Germany-Lux.",
+    "BE": "Belgium",
+    "NL": "Netherlands",
+    "ES": "Spain",
+    "IT_NORD": "Italy North",
+    "PL": "Poland",
+    "AT": "Austria",
+}
+
 # Batterie résidentielle
 BATTERY = {
     "energy_kwh": 10.0,       # capacité utile
