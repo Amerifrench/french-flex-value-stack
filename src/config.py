@@ -14,7 +14,7 @@ BATTERY = {
 # Borne VE pilotée
 EV = {
     "power_kw": 7.0,
-    "energy_needed_kwh": 30.0,  # à livrer par session
+    "energy_needed_kwh": 6.0,   # per daily session: ~12,000 km/yr x ~18 kWh/100 km ≈ 2.2 MWh/yr (assumption, to source)
     "plug_in_hour": 19,         # arrivée le soir
     "plug_out_hour": 7,         # départ le lendemain matin
 }
