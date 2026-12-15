@@ -69,6 +69,7 @@ def run_ev_year(df: pd.DataFrame, ev: dict) -> dict:
     """Compare la recharge naïve (dès le branchement) et la recharge optimisée sur le day-ahead."""
     naive_cost = smart_cost = 0.0
     neg_hours_naive = neg_hours_smart = 0
+    prof_naive, prof_smart, n_sessions = np.zeros(24), np.zeros(24), 0  # kWh by hour of day
     for window in ev_sessions(df, ev):
         p = window.to_numpy() / 1000
         T, P, need = len(p), ev["power_kw"], ev["energy_needed_kwh"]
@@ -77,16 +78,21 @@ def run_ev_year(df: pd.DataFrame, ev: dict) -> dict:
         naive = np.minimum(P, np.clip(need - P * np.arange(T), 0, None))
         naive_cost += p @ naive
         neg_hours_naive += int(((naive > 0) & (p < 0)).sum())
+        hours = window.index.hour
 
         # Optimisé : minimise le coût sous contrainte de livraison
         x = cp.Variable(T, nonneg=True)
         cp.Problem(cp.Minimize(p @ x), [x <= P, cp.sum(x) == need]).solve(solver=cp.HIGHS)
         smart_cost += p @ x.value
         neg_hours_smart += int(((x.value > 1e-6) & (p < 0)).sum())
+        np.add.at(prof_naive, hours, naive)
+        np.add.at(prof_smart, hours, x.value)
+        n_sessions += 1
 
     return {"naive_cost_eur": naive_cost, "smart_cost_eur": smart_cost,
             "savings_eur": naive_cost - smart_cost,
-            "neg_price_hours_naive": neg_hours_naive, "neg_price_hours_smart": neg_hours_smart}
+            "neg_price_hours_naive": neg_hours_naive, "neg_price_hours_smart": neg_hours_smart,
+            "profile_naive_kw": prof_naive / n_sessions, "profile_smart_kw": prof_smart / n_sessions}
 
 
 def capacity_value(b: dict, cap: dict) -> float:

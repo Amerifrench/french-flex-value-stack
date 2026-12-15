@@ -33,6 +33,7 @@ EV = {
 
 # aFRR : part de la puissance batterie réservée (balayée de 0 à 1 dans run.py)
 AFRR = {
+    "shares": [0.0, 0.25, 0.5, 0.75, 1.0],  # shares of battery power reserved, swept in run.py
     "duration_h": 1.0,  # énergie à garder en réserve par kW réservé (hypothèse simplificatrice)
 }
 
