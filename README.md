@@ -92,6 +92,11 @@ python src/run.py                    # real 2025 prices: every number in this RE
 The first real run downloads prices from ENTSO-E (a few minutes) and caches them in `data/`. Later runs read the cache;
 delete a file in `data/` to download it again. To study another year, change `YEAR` in `src/config.py`.
 
+### Step-by-step walkthrough
+
+`notebooks/walkthrough.ipynb` opens the model one step at a time (prices, one battery day, the year, aFRR, EV,
+capacity) with charts. It runs on synthetic prices; set `USE_REAL_DATA = True` for 2025. Needs `pip install jupyter`.
+
 ### What you get
 
 | File | Content |
@@ -115,6 +120,7 @@ and energy margin, capacity price and derating. Edit, re-run `python src/run.py`
 | `src/charts.py` | HTML charts |
 | `src/run.py` | runs every strategy, writes `results/` |
 | `src/app.py` | European dashboard (below) |
+| `notebooks/walkthrough.ipynb` | step-by-step explanation of the model |
 
 ### European dashboard
 
